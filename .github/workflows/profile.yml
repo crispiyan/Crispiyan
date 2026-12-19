@@ -1,11 +1,13 @@
 name: refresh-profile
 on:
+  push:
+    branches: [main]
+    paths:
+      - build_profile.py
+      - .github/workflows/profile.yml
   schedule:
     - cron: "0 6 * * *"
   workflow_dispatch:
-  push:
-    paths:
-      - build_profile.py
 permissions:
   contents: write
 jobs:
