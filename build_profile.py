@@ -35,10 +35,11 @@ PROFILE = {
         ("MAIN", ["Python", "Java (lil bit)"]),
         ("ALSO", ["Websites", "Roblox scripting", ".txt (joke)"]),
     ],
-    "contact": [
-        ("web", "crisps.men"),
-        ("web", "crispybypass.xyz"),
-        ("discord", "spsircc"),
+    "contact_note": "find me here",
+    "buttons": [
+        ("btn_crisps.svg", "crisps.men", "web"),
+        ("btn_bypass.svg", "crispybypass.xyz", "web"),
+        ("btn_discord.svg", "spsircc", "chat"),
     ],
 }
 
@@ -182,20 +183,43 @@ def stack() -> str:
 
 
 def contact() -> str:
-    rows, y = [], 68
-    for label, value in PROFILE["contact"]:
-        rows.append(f'<rect x="24" y="{y}" width="{W - 48}" height="34" rx="8" fill="{ROW}"/>')
-        rows.append(f'<text x="48" y="{y + 22}" font-size="14" fill="{MUTED}">&gt; {escape(label)}</text>')
-        rows.append(f'<text x="150" y="{y + 22}" font-size="14" fill="{INK}">{escape(value)}</text>')
-        y += 42
-    height = y + 16
+    y = 68
+    row = (
+        f'<rect x="24" y="{y}" width="{W - 48}" height="34" rx="8" fill="{ROW}"/>'
+        f'<text x="48" y="{y + 22}" font-size="14" fill="{INK}">&gt; {escape(PROFILE["contact_note"])}</text>'
+    )
+    height = y + 34 + 16
     body = (
         f'<rect width="{W}" height="{height}" rx="20" fill="{CARD}" stroke="{LINE}"/>'
         f'<rect x="30" y="26" width="14" height="14" rx="3" fill="{TEAL}"><animate attributeName="opacity" values="1;0.25;1" dur="2.4s" begin="1.6s" repeatCount="indefinite"/></rect>'
         f'<text x="56" y="39" font-size="17" font-weight="700" fill="{INK}">// contact</text>'
-        + "\n".join(rows)
+        + row
     )
     return svg(W, height, body)
+
+
+def button(label: str, kind: str) -> str:
+    h = 44
+    w = int(len(label) * 8.4 + 88)
+    per = 2 * (w + h)
+    if kind == "chat":
+        icon = (f'<path d="M17 14 h18 a3 3 0 0 1 3 3 v8 a3 3 0 0 1 -3 3 h-9 l-5 4 v-4 h-4 a3 3 0 0 1 -3 -3 v-8 a3 3 0 0 1 3 -3z" '
+                f'fill="none" stroke="{TEAL}" stroke-width="2" stroke-linejoin="round"/>')
+    else:
+        icon = (f'<g fill="none" stroke="{TEAL}" stroke-width="2"><circle cx="26" cy="22" r="10"/>'
+                f'<ellipse cx="26" cy="22" rx="4.5" ry="10"/><path d="M16 22 H36"/></g>')
+    arrow = (f'<path d="M{w - 32} 28 L{w - 19} 15 M{w - 28} 15 H{w - 19} V24" fill="none" '
+             f'stroke="{MUTED}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>')
+    body = (
+        f'<rect x="1" y="1" width="{w - 2}" height="{h - 2}" rx="21" fill="{ROW}" stroke="{LINE}" stroke-width="2"/>'
+        f'<rect x="1" y="1" width="{w - 2}" height="{h - 2}" rx="21" fill="none" stroke="{TEAL}" stroke-width="2" '
+        f'stroke-linecap="round" stroke-dasharray="40 {per}">'
+        f'<animate attributeName="stroke-dashoffset" from="0" to="-{per + 40}" dur="4s" repeatCount="indefinite"/></rect>'
+        f'{icon}'
+        f'<text x="52" y="27" font-size="14" font-weight="600" fill="{INK}">{escape(label)}</text>'
+        f'{arrow}'
+    )
+    return svg(w, h, body)
 
 
 def main():
@@ -218,7 +242,9 @@ def main():
     (out / "about.svg").write_text(about(), encoding="utf-8")
     (out / "stack.svg").write_text(stack(), encoding="utf-8")
     (out / "contact.svg").write_text(contact(), encoding="utf-8")
-    print(f"wrote 6 svgs to {out}")
+    for fname, label, kind in PROFILE["buttons"]:
+        (out / fname).write_text(button(label, kind), encoding="utf-8")
+    print(f"wrote {6 + len(PROFILE['buttons'])} svgs to {out}")
 
 
 if __name__ == "__main__":
