@@ -35,6 +35,11 @@ PROFILE = {
         ("MAIN", ["Python", "Java (lil bit)"]),
         ("ALSO", ["Websites", "Roblox scripting", ".txt (joke)"]),
     ],
+    "contact": [
+        ("web", "crisps.men"),
+        ("web", "crispybypass.xyz"),
+        ("discord", "spsircc"),
+    ],
 }
 
 
@@ -126,12 +131,21 @@ def banner(avatar: bytes, mime: str) -> str:
     return svg(W, 240, body)
 
 
-def divider() -> str:
-    d = "M0 12 L" + " L".join(f"{x} {4 if (x // 20) % 2 else 20}" for x in range(20, W + 1, 20))
+def divider(moon: bool = False) -> str:
+    start = 44 if moon else 0
+    d = f"M{start} 12 L" + " L".join(
+        f"{x} {4 if (x // 20) % 2 else 20}" for x in range(start + 20, W + 1, 20)
+    )
+    crescent = (
+        f'<path d="M18 3 A10 10 0 1 0 18 21 A9 9 0 0 1 18 3Z" fill="{TEAL}">'
+        f'<animate attributeName="opacity" values="1;0.45;1" dur="3s" repeatCount="indefinite"/></path>'
+        if moon else ""
+    )
     return svg(W, 24, (
         f'<path d="{d}" fill="none" stroke="{LINE}" stroke-width="2"/>'
         f'<path d="{d}" fill="none" stroke="{TEAL}" stroke-width="2" stroke-dasharray="40 200" stroke-linecap="round">'
         f'<animate attributeName="stroke-dashoffset" from="240" to="0" dur="3s" repeatCount="indefinite"/></path>'
+        + crescent
     ))
 
 
@@ -167,6 +181,23 @@ def stack() -> str:
     return svg(W, height, body)
 
 
+def contact() -> str:
+    rows, y = [], 68
+    for label, value in PROFILE["contact"]:
+        rows.append(f'<rect x="24" y="{y}" width="{W - 48}" height="34" rx="8" fill="{ROW}"/>')
+        rows.append(f'<text x="48" y="{y + 22}" font-size="14" fill="{MUTED}">&gt; {escape(label)}</text>')
+        rows.append(f'<text x="150" y="{y + 22}" font-size="14" fill="{INK}">{escape(value)}</text>')
+        y += 42
+    height = y + 16
+    body = (
+        f'<rect width="{W}" height="{height}" rx="20" fill="{CARD}" stroke="{LINE}"/>'
+        f'<rect x="30" y="26" width="14" height="14" rx="3" fill="{TEAL}"><animate attributeName="opacity" values="1;0.25;1" dur="2.4s" begin="1.6s" repeatCount="indefinite"/></rect>'
+        f'<text x="56" y="39" font-size="17" font-weight="700" fill="{INK}">// contact</text>'
+        + "\n".join(rows)
+    )
+    return svg(W, height, body)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--user", default="crispiyan")
@@ -183,9 +214,11 @@ def main():
     out = pathlib.Path(__file__).resolve().parent
     (out / "banner.svg").write_text(banner(data, mime), encoding="utf-8")
     (out / "divider.svg").write_text(divider(), encoding="utf-8")
+    (out / "divider_moon.svg").write_text(divider(moon=True), encoding="utf-8")
     (out / "about.svg").write_text(about(), encoding="utf-8")
     (out / "stack.svg").write_text(stack(), encoding="utf-8")
-    print(f"wrote 4 svgs to {out}")
+    (out / "contact.svg").write_text(contact(), encoding="utf-8")
+    print(f"wrote 6 svgs to {out}")
 
 
 if __name__ == "__main__":
