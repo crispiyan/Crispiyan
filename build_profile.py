@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Builds the profile card SVGs in ./assets and embeds the GitHub avatar.
+"""Builds the profile card SVGs next to this script and embeds the GitHub avatar.
 
-usage: python scripts/build_profile.py [--user crispiyan] [--avatar local.png]
+usage: python build_profile.py [--user crispiyan] [--avatar local.png]
 """
 import argparse
 import base64
@@ -180,8 +180,7 @@ def main():
     else:
         data, mime = fetch_avatar(args.user)
 
-    out = pathlib.Path(__file__).resolve().parent.parent / "assets"
-    out.mkdir(exist_ok=True)
+    out = pathlib.Path(__file__).resolve().parent
     (out / "banner.svg").write_text(banner(data, mime), encoding="utf-8")
     (out / "divider.svg").write_text(divider(), encoding="utf-8")
     (out / "about.svg").write_text(about(), encoding="utf-8")
